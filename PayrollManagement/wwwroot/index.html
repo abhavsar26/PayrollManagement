@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Payroll Run</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 20px;
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: lightgray;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Payroll Management</h2>
+
+    <label>Month:</label>
+
+    <select id="month">
+        <option value="1">January</option>
+        <option value="2">February</option>
+        <option value="3">March</option>
+        <option value="4">April</option>
+        <option value="5">May</option>
+        <option value="6" selected>June</option>
+        <option value="7">July</option>
+        <option value="8">August</option>
+        <option value="9">September</option>
+        <option value="10">October</option>
+        <option value="11">November</option>
+        <option value="12">December</option>
+    </select>
+
+    <label>Year:</label>
+    <input type="number" id="year" value="2026" />
+
+    <button onclick="runPayroll()">
+        Run Payroll
+    </button>
+
+    <button onclick="loadPayroll()">
+        View Payroll
+    </button>
+
+    <h3 id="message"></h3>
+
+    <table id="payrollTable">
+        <thead>
+            <tr>
+                <th>Employee Id</th>
+                <th>Name</th>
+                <th>Salary</th>
+                <th>Working Days</th>
+                <th>Present</th>
+                <th>Gross Pay</th>
+                <th>PF</th>
+                <th>Tax</th>
+                <th>Net Pay</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        </tbody>
+    </table>
+
+    <script>
+
+        const apiBaseUrl = "http://localhost:5055/api/payroll";
+
+        async function runPayroll() {
+
+            const month =
+                parseInt(
+                    document.getElementById("month").value);
+
+            const year =
+                parseInt(
+                    document.getElementById("year").value);
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${apiBaseUrl}/run`,
+                        {
+                            method: "POST",
+
+                            headers:
+                            {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                month: month,
+                                year: year
+                            })
+                        });
+
+                const result =
+                    await response.json();
+
+                document.getElementById("message")
+                    .innerHTML =
+                    "Payroll Run Successful";
+
+            }
+            catch (error) {
+
+                document.getElementById("message")
+                    .innerHTML =
+                    error.message;
+            }
+        }
+
+        async function loadPayroll() {
+
+            const month =
+                parseInt(
+                    document.getElementById("month").value);
+
+            const year =
+                parseInt(
+                    document.getElementById("year").value);
+
+            const response =
+                await fetch(
+                    `${apiBaseUrl}/${month}/${year}`);
+
+            const data =
+                await response.json();
+
+            let rows = "";
+
+            data.forEach(item => {
+
+                rows += `
+                    <tr>
+                        <td>${item.employeeId}</td>
+                        <td>${item.employeeName}</td>
+                        <td>${item.basicSalary}</td>
+                        <td>${item.workingDays}</td>
+                        <td>${item.daysPresent}</td>
+                        <td>${item.grossPay}</td>
+                        <td>${item.pfDeduction}</td>
+                        <td>${item.professionalTax}</td>
+                        <td>${item.netPay}</td>
+                    </tr>
+                `;
+            });
+
+            document.querySelector(
+                "#payrollTable tbody")
+                .innerHTML = rows;
+        }
+
+    </script>
+
+</body>
+</html>
